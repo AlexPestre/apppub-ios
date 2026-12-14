@@ -7,51 +7,45 @@ lien de destination.
 
 ---
 
-## Installation
+## Démarrage rapide
 
-Dans Xcode : *File > Add Package Dependencies… > Add Local…* et choisir le
-dossier `sdk/swift`.
-
-Ou dans un `Package.swift` :
+**Première installation ? Suivez le [tutoriel pas à pas](TUTORIEL.md) (5 minutes).**
 
 ```swift
-.package(path: "../AppPub/sdk/swift")
-```
-
----
-
-## Configuration
-
-Une fois, au démarrage — typiquement dans `App.init()` ou
-`application(_:didFinishLaunchingWithOptions:)`.
-
-```swift
+// 1. Xcode › File › Add Package Dependencies… › https://github.com/AlexPestre/apppub-ios
 import AppPub
 
+// 2. Au lancement de l'app (App.init() ou didFinishLaunching)
+AppPub.start(sdkKey: "ap_…")          // clé de la fiche de l'app sur apppub.fr
+
+// 3. Là où la bannière doit apparaître
+AdBanner(placement: "home_bottom")
+```
+
+Seule la clé SDK est demandée. Le serveur (relais `https://api.apppub.fr`),
+l'App ID et la clé REST de la régie sont intégrés au SDK (`AppPubDefaults`) ;
+la version de l'app, le pays et la langue sont déduits du bundle et de la locale.
+Aucune de ces valeurs n'est un secret.
+
+### Configuration complète
+
+Pour régler davantage (parrainage dès le démarrage, délai réseau, serveur de
+test), `configure` reste disponible. Tous les paramètres sauf `sdkKey` sont
+facultatifs, et les apps configurées avant la 0.3 n'ont rien à changer.
+
+```swift
 Task {
     await AppPub.shared.configure(
         AppPubConfig(
-            sdkKey: "ap_…",        // créé depuis l'app web AppPub
-            appId: "rE7LNg…",      // App ID Back4App de l'app AppPub
-            restApiKey: "…",       // REST API key Back4App
-            serverURL: URL(string: "https://api-pub.ap-ce.com")!,
-            externalUserId: currentUser?.id
+            sdkKey: "ap_…",
+            externalUserId: currentUser?.id,
+            referralCode: storedCode,
+            timeout: 8,
+            debug: true
         )
     )
 }
 ```
-
-`appVersion`, `country` et `language` sont déduits automatiquement du bundle et
-de la locale — inutile de les fournir.
-
-**`serverURL` : toujours le relais `https://api-pub.ap-ce.com`**, jamais
-l'adresse de Back4App en dur. Le relais transmet à Back4App aujourd'hui ; le
-jour où le backend change d'hébergeur, seule sa destination change, et les
-versions déjà publiées de l'app continuent de fonctionner.
-
-Aucune de ces valeurs n'est un secret : le `sdkKey` et la REST API key sont
-conçus pour vivre dans un binaire. Toute la logique sensible — sélection de
-campagne, budget, facturation — reste côté serveur.
 
 ---
 
@@ -193,7 +187,8 @@ réinstallation.
 
 | Membre | Rôle |
 |---|---|
-| `AppPub.shared.configure(_:storage:session:)` | Initialise le SDK. Une fois. |
+| `AppPub.start(sdkKey:userId:debug:)` | Démarre le SDK en une ligne. Une fois. |
+| `AppPub.shared.configure(_:storage:session:)` | Initialise le SDK avec tous les réglages. |
 | `AppPub.shared.setReferral(code:programKey:)` | Déclare le code de parrainage. |
 | `AppPub.shared.clearReferral()` | Efface le code. |
 | `AppPub.shared.setExternalUserId(_:)` | Met à jour l'identifiant utilisateur. |
@@ -232,7 +227,7 @@ cd sdk/swift
 swift test
 ```
 
-24 tests couvrent le cœur avec un `URLProtocol` simulé : paramètres envoyés,
+25 tests couvrent le cœur avec un `URLProtocol` simulé : paramètres envoyés,
 décodage du fill et du no-fill, déduplication par jeton, file d'attente hors
 ligne, plafonnement et confirmation groupée des impressions. Aucun appel réseau
 réel.

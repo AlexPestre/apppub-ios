@@ -15,13 +15,13 @@ public struct AppPubConfig: Sendable {
     /// Clé publique de la PublisherApp, créée depuis l'app web AppPub.
     public var sdkKey: String
 
-    /// App ID Back4App de l'application AppPub.
+    /// App ID Back4App de la régie. Par défaut `AppPubDefaults.appId` : inutile de le fournir.
     public var appId: String
 
-    /// REST API key Back4App de l'application AppPub.
+    /// Clé REST de la régie. Par défaut `AppPubDefaults.restApiKey` : inutile de la fournir.
     public var restApiKey: String
 
-    /// URL du Parse Server.
+    /// Adresse du serveur. Par défaut le relais `https://api.apppub.fr`.
     public var serverURL: URL
 
     /// Identifiant utilisateur côté app hôte. Doit correspondre au `referrerId` ReferralKit.
@@ -50,9 +50,9 @@ public struct AppPubConfig: Sendable {
 
     public init(
         sdkKey: String,
-        appId: String,
-        restApiKey: String,
-        serverURL: URL = URL(string: "https://parseapi.back4app.com")!,
+        appId: String = AppPubDefaults.appId,
+        restApiKey: String = AppPubDefaults.restApiKey,
+        serverURL: URL = AppPubDefaults.serverURL,
         externalUserId: String? = nil,
         referralCode: String? = nil,
         programKey: String? = nil,

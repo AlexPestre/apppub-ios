@@ -59,6 +59,16 @@ final class AppPubTests: XCTestCase {
 
     // MARK: Configuration
 
+    /// Seule la clé SDK est obligatoire : le reste vient des valeurs publiques de la régie.
+    func testConfigNeedsOnlySdkKey() {
+        let config = AppPubConfig(sdkKey: "ap_test")
+        XCTAssertEqual(config.appId, AppPubDefaults.appId)
+        XCTAssertEqual(config.restApiKey, AppPubDefaults.restApiKey)
+        XCTAssertEqual(config.serverURL.absoluteString, "https://api.apppub.fr")
+        XCTAssertFalse(AppPubDefaults.appId.isEmpty)
+        XCTAssertFalse(AppPubDefaults.restApiKey.isEmpty)
+    }
+
     func testDeviceIdIsGeneratedAndPersisted() async {
         await configure()
         let first = await sdk.currentDeviceId

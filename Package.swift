@@ -16,7 +16,9 @@ let package = Package(
     targets: [
         .target(
             name: "AppPub",
-            path: "Sources/AppPub"
+            path: "Sources/AppPub",
+            // Manifeste de confidentialité : obligatoire pour la soumission App Store.
+            resources: [.copy("PrivacyInfo.xcprivacy")]
         ),
         .testTarget(
             name: "AppPubTests",

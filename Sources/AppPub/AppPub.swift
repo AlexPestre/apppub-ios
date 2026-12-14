@@ -12,16 +12,14 @@ import UIKit
 /// ici l'absence de course.
 ///
 /// ```swift
-/// await AppPub.shared.configure(
-///     AppPubConfig(sdkKey: "ap_…", appId: "…", restApiKey: "…")
-/// )
-/// await AppPub.shared.setReferral(code: "A3F9C2")
+/// AppPub.start(sdkKey: "ap_…")          // une ligne, au démarrage
+/// AdBanner(placement: "home")           // là où la bannière doit apparaître
 /// ```
 public actor AppPub {
 
     public static let shared = AppPub()
 
-    public static let version = "0.2.0"
+    public static let version = "0.3.0"
 
     // MARK: État
 
@@ -99,6 +97,26 @@ public actor AppPub {
     }
 
     public var isConfigured: Bool { client != nil }
+
+    /// Démarre AppPub en une ligne, au lancement de l'application.
+    ///
+    /// ```swift
+    /// AppPub.start(sdkKey: "ap_…")
+    /// ```
+    ///
+    /// La clé SDK se trouve sur apppub.fr, dans la fiche de l'application.
+    /// Tout le reste (serveur, langue, pays, version de l'app) est déduit.
+    ///
+    /// - Parameters:
+    ///   - sdkKey: clé de l'application, de la forme `ap_…`.
+    ///   - userId: identifiant de l'utilisateur dans l'app, pour le parrainage. Facultatif.
+    ///   - debug: affiche le détail des échanges dans la console.
+    @discardableResult
+    public static func start(sdkKey: String, userId: String? = nil, debug: Bool = false) -> Task<Void, Never> {
+        Task {
+            await shared.configure(AppPubConfig(sdkKey: sdkKey, externalUserId: userId, debug: debug))
+        }
+    }
 
     // MARK: - Parrainage
 
